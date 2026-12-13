@@ -1,6 +1,6 @@
 import Foundation
 
-enum APIEndpoint {
+nonisolated enum APIEndpoint: Sendable {
     case status
 
     // Auth
@@ -42,7 +42,7 @@ enum APIEndpoint {
         }
     }
 
-    var body: (any Encodable)? {
+    var body: (any Encodable & Sendable)? {
         switch self {
         case .status, .authMe:
             return nil

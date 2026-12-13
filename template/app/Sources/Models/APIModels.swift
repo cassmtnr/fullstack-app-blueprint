@@ -2,20 +2,20 @@ import Foundation
 
 // MARK: - Generic API Response
 
-struct APIResponse<T: Decodable>: Decodable {
+nonisolated struct APIResponse<T: Decodable>: Decodable {
     let success: Bool
     let data: T?
     let error: APIErrorDetails?
 }
 
-struct APIErrorDetails: Decodable {
+nonisolated struct APIErrorDetails: Decodable {
     let code: String
     let message: String
 }
 
 // MARK: - Status
 
-struct StatusResponse: Decodable {
+nonisolated struct StatusResponse: Decodable {
     let status: String
     let version: String
     let environment: String
@@ -25,37 +25,37 @@ struct StatusResponse: Decodable {
 
 // MARK: - Auth
 
-struct AppleAuthRequest: Encodable {
+nonisolated struct AppleAuthRequest: Encodable {
     let identityToken: String
     let fullName: String?
 }
 
-struct RefreshRequest: Encodable {
+nonisolated struct RefreshRequest: Encodable {
     let refreshToken: String
 }
 
-struct LogoutRequest: Encodable {
+nonisolated struct LogoutRequest: Encodable {
     let refreshToken: String
 }
 
-struct AuthResponse: Decodable {
+nonisolated struct AuthResponse: Decodable {
     let user: UserProfile
     let accessToken: String
     let refreshToken: String
     let expiresIn: Int
 }
 
-struct TokenResponse: Decodable {
+nonisolated struct TokenResponse: Decodable {
     let accessToken: String
     let refreshToken: String
     let expiresIn: Int
 }
 
-struct UserProfile: Decodable {
+nonisolated struct UserProfile: Decodable {
     let id: String
     let email: String?
     let fullName: String?
     let createdAt: String?  // ISO 8601 string — kept as String to avoid dateDecodingStrategy complexity
 }
 
-struct EmptyResponse: Decodable {}
+nonisolated struct EmptyResponse: Decodable {}

@@ -151,6 +151,7 @@ Every template uses these placeholders. Replace them when scaffolding a new proj
 
 - Default MainActor isolation is enabled via `SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor` build setting. All declarations are `@MainActor` unless explicitly `nonisolated` or assigned to a different actor.
 - Do NOT add explicit `@MainActor` annotations — it is redundant with the default isolation setting.
+- Mark wire-format types (`APIResponse` and the other API models, `APIEndpoint`) `nonisolated`: the `APIClient` actor encodes and decodes them off the main actor, and Xcode 27 rejects main-actor-isolated `Codable` conformances there.
 - Use `@concurrent` on functions that must run on a background thread. `@concurrent` implies `nonisolated`.
 - `nonisolated async` functions inherit the caller's actor by default (SE-0461). Use `@concurrent` when you explicitly need background execution.
 
@@ -1717,6 +1718,7 @@ targets:
         CODE_SIGN_IDENTITY: "Apple Development"
         DEVELOPMENT_TEAM: {{TEAM_ID}}
         INFOPLIST_FILE: Sources/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Sources/{{PROJECT_NAME}}.entitlements
     entitlements:
       path: Sources/{{PROJECT_NAME}}.entitlements
@@ -2113,7 +2115,7 @@ nonisolated private struct AnyEncodable: Encodable, @unchecked Sendable {
 ```swift
 import Foundation
 
-enum APIEndpoint {
+nonisolated enum APIEndpoint: Sendable {
     case status
 
     // Auth
@@ -2155,7 +2157,7 @@ enum APIEndpoint {
         }
     }
 
-    var body: (any Encodable)? {
+    var body: (any Encodable & Sendable)? {
         switch self {
         case .status, .authMe:
             return nil
@@ -2326,20 +2328,20 @@ import Foundation
 
 // MARK: - Generic API Response
 
-struct APIResponse<T: Decodable>: Decodable {
+nonisolated struct APIResponse<T: Decodable>: Decodable {
     let success: Bool
     let data: T?
     let error: APIErrorDetails?
 }
 
-struct APIErrorDetails: Decodable {
+nonisolated struct APIErrorDetails: Decodable {
     let code: String
     let message: String
 }
 
 // MARK: - Status
 
-struct StatusResponse: Decodable {
+nonisolated struct StatusResponse: Decodable {
     let status: String
     let version: String
     let environment: String
@@ -2349,40 +2351,40 @@ struct StatusResponse: Decodable {
 
 // MARK: - Auth
 
-struct AppleAuthRequest: Encodable {
+nonisolated struct AppleAuthRequest: Encodable {
     let identityToken: String
     let fullName: String?
 }
 
-struct RefreshRequest: Encodable {
+nonisolated struct RefreshRequest: Encodable {
     let refreshToken: String
 }
 
-struct LogoutRequest: Encodable {
+nonisolated struct LogoutRequest: Encodable {
     let refreshToken: String
 }
 
-struct AuthResponse: Decodable {
+nonisolated struct AuthResponse: Decodable {
     let user: UserProfile
     let accessToken: String
     let refreshToken: String
     let expiresIn: Int
 }
 
-struct TokenResponse: Decodable {
+nonisolated struct TokenResponse: Decodable {
     let accessToken: String
     let refreshToken: String
     let expiresIn: Int
 }
 
-struct UserProfile: Decodable {
+nonisolated struct UserProfile: Decodable {
     let id: String
     let email: String?
     let fullName: String?
     let createdAt: String?  // ISO 8601 string — kept as String to avoid dateDecodingStrategy complexity
 }
 
-struct EmptyResponse: Decodable {}
+nonisolated struct EmptyResponse: Decodable {}
 ```
 
 ---
@@ -2822,7 +2824,7 @@ Auto-retries once on 401 after token refresh via `AuthManager`.
 Use `APIResponse<T>` wrapper for ALL endpoints. Never create per-endpoint response types:
 
 ```swift
-struct APIResponse<T: Decodable>: Decodable {
+nonisolated struct APIResponse<T: Decodable>: Decodable {
     let success: Bool
     let data: T?
     let error: APIErrorDetails?
@@ -3489,7 +3491,7 @@ class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate,
 // }
 
 // --- APIResponse wrapper (generic, used for ALL endpoints) ---
-struct APIResponse<T: Decodable>: Decodable {
+nonisolated struct APIResponse<T: Decodable>: Decodable {
     let success: Bool
     let data: T?
     let error: APIErrorDetails?

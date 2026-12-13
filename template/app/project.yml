@@ -46,6 +46,7 @@ targets:
         CODE_SIGN_IDENTITY: "Apple Development"
         DEVELOPMENT_TEAM: {{TEAM_ID}}
         INFOPLIST_FILE: Sources/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Sources/{{PROJECT_NAME}}.entitlements
     entitlements:
       path: Sources/{{PROJECT_NAME}}.entitlements
